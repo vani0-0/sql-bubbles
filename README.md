@@ -1,18 +1,51 @@
 # SQL Bubbles
 
-Build SQL by connecting keyword bubbles, like Scratch blocks, or type SQL and watch it turn into bubbles. Run it on a real server and see its execution plan. Written in Rust.
+**See your SQL as connected bubbles.** Snap keywords together like Scratch blocks, or type SQL and watch it turn into bubbles. Then run it on your own SQL Server or PostgreSQL and see how the server did it.
 
-## Start
+A Windows desktop app written in Rust, made for people who are learning SQL.
 
-With [Rust](https://rustup.rs) installed, run `cargo run --release`. The finished app is `target/release/sql-bubbles.exe`.
+![A JOIN query built from bubbles, with its SQL and its results below](docs/build.png)
 
-Press **Connect to a server**. The form is already filled in for `.\SQLEXPRESS` with your Windows login.
+## What it does
+
+- **Build queries with the mouse.** Every keyword, table, column and value is a bubble. Connect them and the SQL writes itself.
+- **Type SQL, get bubbles.** Both sides stay in step while you type.
+- **Run it for real.** Connect to your server and see the results under your query.
+- **Practise without fear.** Safe mode is on by default: your changes run and are then undone.
+- **See the execution plan.** Every step is explained in plain words, and the most expensive one is marked.
+- **Explore every keyword.** More than 5,000 words from SQL Server, PostgreSQL and the SQL standard, on one map.
+
+## Get started
+
+You need Windows and [Rust](https://rustup.rs) 1.96 or newer.
+
+```
+git clone https://github.com/vani0-0/sql-bubbles
+cd sql-bubbles
+cargo run --release
+```
+
+The first build takes a few minutes. After that you can start `target\release\sql-bubbles.exe` directly.
+
+You can build queries without a server. To run them, press **Connect to a server**:
+
+| Server | What you need |
+| --- | --- |
+| SQL Server | [Microsoft ODBC Driver](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server) 17 or 18 |
+| PostgreSQL | Nothing extra |
+| Other databases | An ODBC driver and a connection string (experimental, no execution plans) |
+
+The queries in the **Examples** menu use the SalesDB database from the free [SQL Ultimate Course](https://github.com/DataWithBaraa/sql-ultimate-course) by Data with Baraa.
 
 ## Build a query
 
+Click the round **+** on a bubble and pick what comes next. Once you are connected, the list knows your tables and columns.
+
+![Choosing a column for SELECT from a list of real columns](docs/add-branch.png)
+
 | Do this | To |
 | --- | --- |
-| Click the round + on a bubble, or drag it to empty space | Add a branch. The list knows your tables and columns |
+| Click the round + on a bubble, or drag it to empty space | Add a branch |
 | Drag the round + onto another bubble | Connect the two |
 | Drag a bubble onto another | Connect it there |
 | Drag a bubble up or down | Change the order |
@@ -24,36 +57,41 @@ Press **Connect to a server**. The form is already filled in for `.\SQLEXPRESS` 
 
 Only bubbles connected to a START run. A red outline means something is missing; hover to see what.
 
-**Safe mode** (on by default) runs everything in a transaction and then undoes it, so you can practise `INSERT`, `UPDATE` and `DELETE`. With it off, the app asks before running anything that changes data.
-
 ## Type SQL
 
-Type or paste into **Your SQL**, or use **File, Open .sql…**. The bubbles follow as you type, and changing a bubble rewrites the text.
+Type or paste into **Your SQL**, or use **File → Open .sql…**. Changing a bubble rewrites the text.
+
+![Typed SQL shown as bubbles](docs/type-sql.png)
 
 - While a quote or comment is still open, the bubbles wait and the app shows the line.
-- SQL the app does not know becomes a plain text bubble, so nothing you typed is lost or changed.
-- Comments stay in the box until you change a bubble or press **Format**. Undo brings them back.
+- SQL the app does not know becomes a plain text bubble, so your query keeps its meaning.
+- Comments stay until you change the query through a bubble or press **Format**. Undo brings them back.
 
-## Execution plan
+## See the execution plan
 
-The plan shows how the server gets your result. Rows flow from the tables on the right to your result on the left.
+Read it from right to left: tables are on the right, your result is on the left. Thicker wires carry more rows, the bar under a bubble is its share of the work, and a red ring marks the most expensive step. Click a bubble to learn what it does.
+
+![An execution plan drawn as connected bubbles](docs/plan.png)
 
 | Button | What it does |
 | --- | --- |
-| **Show the plan** (`Ctrl+L`) | Asks for the server's estimate. Nothing runs |
-| **Run and measure** | Runs the query and shows the rows each step really handled. Safe mode and the question before changes apply |
+| **Show the plan** (`Ctrl+L`) | Asks the server for its estimate. Nothing runs |
+| **Run and measure** | Runs the query and shows the rows each step really handled |
 
-Thicker wires carry more rows, the bar under a bubble is its share of the work, and a red ring marks the most expensive step. Click a bubble for an explanation. Plans work with SQL Server and PostgreSQL.
+## Explore the keywords
 
-## Keyword map
+Open **Keyword map** to browse or search all the words. Click one to see what it does, and double-click to use it.
 
-All the words, grouped and coloured. **Every dialect** shows SQL Server, PostgreSQL and SQL standard words together.
+![The keyword map with window functions opened](docs/keyword-map.png)
 
 ## Good to know
 
-- Servers: SQL Server (needs Microsoft ODBC Driver 17 or 18), PostgreSQL, and any other database through an ODBC connection string.
+- **Safe mode** runs everything in a transaction and rolls it back. Some commands, such as `EXEC` or `BACKUP`, cannot always be undone, so the app asks first. With safe mode off, it asks before anything that changes data.
 - Results show the first 1,000 rows. Queries stop after 60 seconds.
-- Your bubbles are saved automatically in `%APPDATA%\sql-bubbles`. Passwords are never saved.
+- Your work is saved automatically in `%APPDATA%\sql-bubbles`. Passwords are never saved.
+- Only tested on Windows 11.
+
+Found a bug, or SQL that draws strangely? [Open an issue](https://github.com/vani0-0/sql-bubbles/issues) and include the query.
 
 ## For developers
 
@@ -68,4 +106,6 @@ All the words, grouped and coloured. **Every dialect** shows SQL Server, Postgre
 
 `cargo test` runs the offline tests, including ones that drive the window with a simulated mouse. `cargo test -- --ignored` runs the server tests; see `src/db.rs` for what they need.
 
-Word lists and SQL Server descriptions come from [Microsoft's Transact-SQL reference](https://github.com/MicrosoftDocs/sql-docs) (CC BY 4.0, shortened). PostgreSQL words and descriptions come from PostgreSQL 18, and SQL standard words from its [key word appendix](https://www.postgresql.org/docs/18/sql-keywords-appendix.html).
+## Credits
+
+SQL Server words and descriptions come from [Microsoft's Transact-SQL reference](https://github.com/MicrosoftDocs/sql-docs) (CC BY 4.0, shortened). PostgreSQL words and descriptions come from PostgreSQL 18, and SQL standard words from its [key word appendix](https://www.postgresql.org/docs/18/sql-keywords-appendix.html). The blocks idea comes from [Scratch](https://scratch.mit.edu).
