@@ -1,0 +1,30 @@
+[package]
+name = "sql-bubbles"
+version = "0.1.0"
+edition = "2024"
+description = "Build SQL by connecting keyword bubbles, then run it on a real server"
+
+[dependencies]
+eframe = "0.38"
+egui_extras = "0.38"
+odbc-api = "30"
+tokio-postgres = "0.7"
+postgres-native-tls = "0.5"
+native-tls = "0.2"
+tokio = { version = "1", features = ["rt", "net", "time"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.18"
+roxmltree = "0.20"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38", features = ["wgpu", "eframe"] }
+
+# Optimise dependencies even in debug builds, so the canvas stays smooth.
+[profile.dev.package."*"]
+opt-level = 1
+debug = false
+
+[profile.release]
+strip = true
